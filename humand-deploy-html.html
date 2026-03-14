@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Humand Interview Feedback Agent</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Nunito',system-ui,sans-serif;color:#1B2559;min-height:100vh;background:#F5F6FA}
+.header{background:#2D3A7B;padding:18px 28px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{width:34px;height:34px;background:rgba(255,255,255,0.15);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px}
+.logo span{color:#fff;font-size:18px;font-weight:300;letter-spacing:6px}
+.badge{color:rgba(255,255,255,0.5);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.container{max-width:880px;margin:0 auto;padding:24px 20px 40px}
+.card{background:#fff;border-radius:14px;padding:24px;border:1px solid #E8EAF2;margin-bottom:16px}
+.step{background:#2D3A7B;color:#fff;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+h2{font-size:16px;font-weight:800;color:#1B2559;display:inline;margin-left:8px}
+.opt{font-size:11px;color:#8490B5;font-weight:500;margin-left:4px}
+.sub{font-size:12px;color:#8490B5;margin:4px 0 14px 32px}
+.row{display:flex;gap:10px;margin-bottom:12px}
+input,textarea{width:100%;padding:10px 14px;border-radius:10px;border:1px solid #CDD1E0;font-size:13px;font-family:inherit;color:#1B2559;outline:none;background:#F5F6FA;line-height:1.5}
+textarea{resize:vertical}
+.btn{background:#2D3A7B;color:#fff;border:none;border-radius:10px;padding:10px 18px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.btn:disabled{opacity:0.4;cursor:not-allowed}
+.btn-lg{padding:14px 36px;font-size:15px}
+.btn-ghost{background:#fff;border:1px solid #CDD1E0;color:#8490B5;font-weight:600}
+.success{background:#F0F7ED;border:1px solid #C6E0BA;border-radius:8px;padding:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.success span{font-size:12px;font-weight:700;color:#22C55E}
+.success button{background:none;border:none;font-size:11px;color:#8490B5;cursor:pointer;text-decoration:underline;font-family:inherit}
+.error{color:#EF4444;font-size:13px;margin-top:12px;background:#FDF2F2;padding:10px 14px;border-radius:8px}
+.footer-row{display:flex;justify-content:space-between;align-items:center}
+.chars{font-size:12px;color:#8490B5}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+.spinner-lg{width:16px;height:16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Results */
+.res-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.res-header h2{font-size:22px;display:block;margin:0}
+.res-header p{font-size:14px;color:#8490B5;margin:0}
+.summary{background:#2D3A7B;border-radius:14px;padding:24px;margin-bottom:16px;color:#fff}
+.summary h3{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,0.45);margin-bottom:8px}
+.summary p{font-size:14px;line-height:1.8;color:rgba(255,255,255,0.92)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.section-title{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px}
+.green{color:#22C55E}.yellow{color:#F59E0B}.red{color:#EF4444}
+.item{margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #F5F6FA}
+.item:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.item-title{font-size:13.5px;color:#1B2559;font-weight:700;margin-bottom:6px}
+.item-quote{font-size:12.5px;color:#5A6488;line-height:1.6;font-style:italic;padding-left:12px}
+.item-quote.green-border{border-left:2px solid #D1FAE5}
+.item-quote.yellow-border{border-left:2px solid #FDE68A}
+.flags{background:#FDF2F2;border-radius:14px;padding:20px;border:1px solid #F5C6C6;margin-bottom:16px}
+.flags p{font-size:13px;color:#8B1A1A;margin-bottom:8px;line-height:1.5}
+.questions .q{display:flex;gap:8px;margin-bottom:8px}
+.questions .arrow{color:#2D3A7B;font-weight:800;flex-shrink:0}
+.questions p{font-size:13px;color:#3D4A6B;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="logo"><div class="logo-icon">H</div><span>humand</span></div>
+  <span class="badge">Interview Feedback Agent</span>
+</div>
+<div class="container" id="app"></div>
+
+<script>
+const NOTION_MCP="https://mcp.notion.com/mcp";
+const SEARCH_SYS=`Sos un asistente de HR de Humand. Buscá en Notion la job description del rol indicado. Usá la herramienta de búsqueda, después hacé fetch del contenido. Respondé SOLO con el contenido relevante: descripción, responsabilidades y requisitos. Sin comentarios tuyos. Si no encontrás nada respondé: NO_ENCONTRADO`;
+const ANALYSIS_SYS=`Sos un recruiter senior de Humand, super app de empleados con +450 personas, presencia fuerte en LATAM. Analizás notas de entrevistas.
+
+Usás los 10 valores de Humand como brújula (Sense of Urgency, Ownership, Initiative, Iteration, Customer Obsession, Highest Standards, Ambitious, Extra Mile, Results, Lean/Frugality) pero NUNCA los mencionás en el output.
+
+Respondé SOLO JSON válido (sin backticks):
+{"candidato":"nombre","rol":"rol","resumen":"4-6 oraciones naturales, como contándole a un colega","fortalezas":[{"punto":"fortaleza","ejemplo":"evidencia de las notas"}],"oportunidades":[{"punto":"oportunidad","ejemplo":"evidencia o ausencia"}],"red_flags":["solo si hay algo grave"],"preguntas_siguiente_ronda":["preguntas concretas"]}
+
+REGLAS: NO mencionar valores. Español natural. Cada fortaleza/oportunidad con ejemplo. Sin scoring. Sin recomendación final. Sé honesto.`;
+
+let state={step:'input',jd:'',rol:'',notes:'',result:null,err:'',jdLoading:false,jdLoaded:false,loading:false};
+const $=id=>document.getElementById(id);
+const app=$('app');
+
+async function callAPI(sys,msg,mcp=false){
+  const body={model:"claude-sonnet-4-20250514",max_tokens:4096,system:sys,messages:[{role:"user",content:msg}]};
+  if(mcp)body.mcp_servers=[{type:"url",url:NOTION_MCP,name:"notion"}];
+  const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  return r.json();
+}
+
+function render(){
+  if(state.step==='input') renderInput();
+  else renderResult();
+}
+
+function renderInput(){
+  app.innerHTML=`
+  <div class="card">
+    <span class="step">1</span><h2>Job Description</h2><span class="opt">(opcional)</span>
+    <p class="sub">Escribí el nombre del rol y buscamos la JD en Notion.</p>
+    <div class="row">
+      <input id="rol" value="${esc(state.rol)}" placeholder="Nombre del rol (ej: Onboarding Leader, SAM, BDR US...)" ${state.jdLoading?'disabled':''}>
+      <button class="btn" id="searchBtn" ${!state.rol.trim()||state.jdLoading?'disabled':''}>
+        ${state.jdLoading?'<span class="spinner"></span> Buscando...':'🔍 Buscar en Notion'}
+      </button>
+    </div>
+    ${state.jdLoaded?`<div class="success"><span>✅ JD cargada desde Notion</span><button id="clearJD">Limpiar</button></div>`:''}
+    <textarea id="jd" rows="${state.jd?6:3}" placeholder="La JD aparecerá acá automáticamente, o pegala manualmente...">${esc(state.jd)}</textarea>
+  </div>
+  <div class="card">
+    <span class="step">2</span><h2>Notas de la Entrevista</h2>
+    <p class="sub">Pegá las notas completas. Cuanto más detalle, mejor el análisis.</p>
+    <textarea id="notes" rows="12" placeholder="Pegá acá las notas de la entrevista...">${esc(state.notes)}</textarea>
+  </div>
+  <div class="footer-row">
+    <span class="chars">${state.notes.length} caracteres</span>
+    <button class="btn btn-lg" id="analyzeBtn" ${state.loading||!state.notes.trim()?'disabled':''}>
+      ${state.loading?'<span class="spinner spinner-lg"></span> Analizando...':'Generar Feedback'}
+    </button>
+  </div>
+  ${state.err?`<p class="error">${esc(state.err)}</p>`:''}`;
+  
+  $('rol').oninput=e=>{state.rol=e.target.value};
+  $('rol').onkeydown=e=>{if(e.key==='Enter')searchNotion()};
+  $('jd').oninput=e=>{state.jd=e.target.value;state.jdLoaded=!!e.target.value.trim()};
+  $('notes').oninput=e=>{state.notes=e.target.value;$('analyzeBtn').disabled=!e.target.value.trim()};
+  $('searchBtn').onclick=searchNotion;
+  $('analyzeBtn').onclick=analyze;
+  if($('clearJD'))$('clearJD').onclick=()=>{state.jd='';state.jdLoaded=false;render()};
+}
+
+function renderResult(){
+  const r=state.result;
+  app.innerHTML=`
+  <div class="res-header">
+    <div><h2>${esc(r.candidato)}</h2><p>${esc(r.rol)}</p></div>
+    <button class="btn btn-ghost" id="resetBtn">Nueva entrevista</button>
+  </div>
+  <div class="summary"><h3>Resumen de la entrevista</h3><p>${esc(r.resumen)}</p></div>
+  <div class="grid">
+    <div class="card">
+      <div class="section-title green">✅ Fortalezas</div>
+      ${(r.fortalezas||[]).map(f=>`<div class="item"><div class="item-title">${esc(f.punto||f)}</div>${f.ejemplo?`<div class="item-quote green-border">"${esc(f.ejemplo)}"</div>`:''}</div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="section-title yellow">⚠️ Oportunidades de mejora</div>
+      ${(r.oportunidades||[]).length?(r.oportunidades||[]).map(o=>`<div class="item"><div class="item-title">${esc(o.punto||o)}</div>${o.ejemplo?`<div class="item-quote yellow-border">"${esc(o.ejemplo)}"</div>`:''}</div>`).join(''):'<p style="font-size:12px;color:#8490B5">Ninguna detectada</p>'}
+    </div>
+  </div>
+  ${(r.red_flags||[]).length?`<div class="flags"><div class="section-title red">🚩 Red Flags</div>${r.red_flags.map(f=>`<p>• ${esc(f)}</p>`).join('')}</div>`:''}
+  ${(r.preguntas_siguiente_ronda||[]).length?`<div class="card questions"><div class="section-title" style="color:#1B2559">Preguntas sugeridas para siguiente ronda</div>${r.preguntas_siguiente_ronda.map(q=>`<div class="q"><span class="arrow">→</span><p>${esc(q)}</p></div>`).join('')}</div>`:''}`;
+  $('resetBtn').onclick=()=>{state={step:'input',jd:'',rol:'',notes:'',result:null,err:'',jdLoading:false,jdLoaded:false,loading:false};render()};
+}
+
+async function searchNotion(){
+  if(!state.rol.trim()||state.jdLoading)return;
+  state.jdLoading=true;state.err='';render();
+  try{
+    const d=await callAPI(SEARCH_SYS,`Buscá en Notion la job description del rol: "${state.rol}". Buscá la página, hacé fetch y devolveme descripción, responsabilidades y requisitos.`,true);
+    const all=(d.content||[]).map(i=>i.type==='text'?i.text:i.type==='mcp_tool_result'&&i.content?(i.content||[]).map(c=>c.text||'').join('\n'):'').filter(Boolean).join('\n');
+    if(all.includes('NO_ENCONTRADO')||all.length<50){state.err='No encontré la JD en Notion. Probá con otro nombre o pegala manualmente.'}
+    else{const tb=(d.content||[]).filter(i=>i.type==='text').map(i=>i.text).join('\n');state.jd=tb.length>80?tb:all;state.jdLoaded=true}
+  }catch(e){state.err='Error conectando con Notion: '+e.message}
+  state.jdLoading=false;render();
+}
+
+async function analyze(){
+  if(!state.notes.trim()||state.loading)return;
+  state.loading=true;state.err='';render();
+  try{
+    const jd=state.jd.trim()||'No se proporcionó job description.';
+    const d=await callAPI(ANALYSIS_SYS,`JOB DESCRIPTION:\n${jd}\n\n---\n\nNOTAS:\n${state.notes}`);
+    if(d.error){state.err='Error: '+(d.error.message||JSON.stringify(d.error));state.loading=false;render();return}
+    const t=(d.content||[]).map(i=>i.text||'').join('');
+    if(!t){state.err='Sin respuesta. Intentá de nuevo.';state.loading=false;render();return}
+    const c=t.replace(/```json|```/g,'').trim();
+    const s=c.indexOf('{'),e=c.lastIndexOf('}');
+    if(s===-1||e===-1){state.err='Respuesta inesperada. Intentá de nuevo.';state.loading=false;render();return}
+    state.result=JSON.parse(c.substring(s,e+1));state.step='result';
+  }catch(e){state.err='Error: '+e.message}
+  state.loading=false;render();
+}
+
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+render();
+</script>
+</body>
+</html>
